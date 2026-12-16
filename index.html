@@ -6,14 +6,15 @@
  <link rel="icon" href="img/favicon.ico" type="image/vnd.microsoft.icon" />    <title>Equality Matters</title>
     <html lang="en">
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- imports for bootstrap - jquery and popper are dependencies -->
     <script src="https://cdn.jsdelivr.net/gh/jquery/jquery@3.4.1/dist/jquery.min.js"></script>
     <link href="https://cdn.jsdelivr.net/gh/twbs/bootstrap@v4.5.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/gh/FezVrasta/popper.js@v1.16.1/dist/umd/popper.min.js"></script>
     <script src="https://cdn.jsdelivr.net/gh/twbs/bootstrap@v4.5.2/dist/js/bootstrap.min.js"></script>
 
-    <!-- fontawesome import -->
-    <script src="https://kit.fontawesome.com/ee3848f0f5.js" crossorigin="anonymous"></script>
+    <!-- bootstrap icons import -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <!-- chart.js and add ons -->
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/chart.js/dist/chart.umd.min.js"></script>
@@ -48,33 +49,35 @@
   <body>
     <div class="wrapper">
 
-      
-      
+    <!-- Skip to main for keyboard users -->
+    <div id="skip-link">
+      <a href="#main-content">Skip to main content</a>
+    </div>
+    
       <nav class="warning">
         <div class="col-wide middle" style=" text-align: center;">
-          <p style="margin-bottom: 0px; font-size: 1rem;">This is a prototype version provided for testing and feedback. Please share your views through our 
+          <p style="margin-bottom: 0px; font-size: 1rem;">This is an early release version under active development. We welcome your feedback through our  
             <a href="https://dttselfserve.nidirect.gov.uk/NISRA/RateIt#/Equality_Matters" target="_blank" rel="noopener noreferrer"><span style="color: white;">short survey <span class="visually-hidden">(opens in a new tab)</span></span>
             </a>
           </p>
         </div>
       </nav>
 
-      <!-- <div id="prototype">This prototype application will be enhanced as further equality indicator data is released.</div> -->
-
       <div id="top-container">
-        <div id="top-menu" class="grid" style="margin: 0;">
+        <div id="top-menu" class="grid">
           <div class="nisra-logo-container">
-            <a href="https://www.nisra.gov.uk/" target="_blank" rel="noopener noreferrer"><img id="top-menu-nisra-logo" src="img/nisra-only-white.svg" alt="NISRA logo. Clicking image takes user to NISRA website"></a>
+            <a href="https://www.nisra.gov.uk/"><img id="top-menu-nisra-logo" src="img/nisra-only-white.svg" alt="NISRA homepage"></a>
           </div>
           <div id="dashboard-title-container">
             <h1 id="dashboard-title"><a href="index.html">Equality Matters</a></h1>
           </div>
         </div>
+        
       </div>
 
-     <!--  <hr style="border-top: 10px solid #cedc20; margin: 0"> -->
+      <hr style="border-top: 10px solid #68a41e; margin: 0">
 
-      <main>
+      <main id="main-content" tabindex="-1">
 
       <div id = "dest-scrn">
         <div id="content-centre">
@@ -103,7 +106,7 @@
                         </form>
                       </div>
                     </aside>
-              <div id="main-content" class="screen">                
+              <div id="destination-content" class="screen">                
                 <div class="intro">
                   <div class = "breadcrumb-about-div">
                     <nav id="breadcrumb-destination" class="breadcrumb"></nav>
@@ -119,41 +122,83 @@
   <h3>Latest year: <span class="latest_year"></span></h3>
 
   <!-- BUTTON TOOLBAR -->
-  <div class="button-toolbar">
+  <div class="button-toolbar" id="previewToolbar">
     <!-- LEFT GROUP -->
     <div class="button-toolbar-left">
-      <button type="button" class="btn" id="chartBtn">View chart</button>
-      <button type="button" class="btn" id="tableBtn">View table</button>
+      
+      <ul class="nav nav-tabs card-header-tabs" id="previewTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="chartBtn" type="button" role="tab" aria-controls="chartView" aria-selected="true">
+            Chart
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tableBtn" type="button" role="tab" aria-controls="tableView" aria-selected="false">
+            Table
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="summarybtn" type="button" role="tab" aria-controls="summaryView" aria-selected="false">
+            Text summary
+          </button>
+        </li>
+      </ul>
     </div>
 
-    <!-- RIGHT GROUP -->
-    <div class="button-toolbar-right">
-      <button type="button" class="btn" id="downloadButton">Download chart as image</button>
-<button class="btn copy-button">Copy table</button>
-    </div>
+    
   </div>
 
   <!-- CHART VIEW -->
-  <div id="chartView" class="chart-container">
+  <div id="chartView" class="chart-container" role="tabpanel" aria-labelledby="chartBtn">
     <canvas id="bar_line_chart"></canvas>
-  </div>
+ 
+        </div>
+
+
 
   <!-- TABLE VIEW -->
-  <div id="tableView" class="table-container table-scroll-wrapper">
+  <div id="tableView" class="table-container table-scroll-wrapper" role="tabpanel" aria-labelledby="tableBtn">
     <table id="dataTable">
       <thead></thead>
       <tbody></tbody>
     </table>
   </div>
+    
+  <div id="summaryView" style="display: none;" role="tabpanel" aria-labelledby="summarybtn">
+    <h4 style="margin-top: 20px;">Summary of <span class="latest_year"></span> data</h4>
+    <p class="data_summary" style="margin-bottom: 10px; margin-top: 10px;"></p>
+  </div>
 
+  <div class="button-container">
+
+<div class="dropdown">
+
+    <button
+        class="dropdown-toggle"
+        id="downloadDropdown"
+        type="button">
+        Download
+    </button>
+
+    <div class="dropdown-menu">
+
+        <button id="downloadButton">
+            Download chart as image
+        </button>
+
+        <button class="copy-button">
+            Copy table
+        </button>
+
+        <button id="copyTextButton">
+            Copy summary text
+        </button>
+
+    </div>
+    </div>
 </div>
-                    <!-- <h4 ">Summary of <span class= "latest_year"></span> data</h4> -->
-                    <button class="accordion-button"><h4 style="margin-top: 20px;" class="accordion-header">Summary of <span class= "latest_year"></span> data </h4>(click to expand or hide) </button>
-                    <div class="panel">
-                    <p class="data_summary" style="margin-bottom: 10px; margin-top: 10px;"></p>
-                    <button class="btn" id="copyTextButton" style="margin-bottom: 10px;">Copy Summary Text</button>
-                    </div>
-                
+</div>
+        
 
             <div id="chartInfoContainer">
                 <h3 style="margin-top: 30px;">Time trend: <span class="start_year"></span> <span>to</span> <span class="latest_year"></span></h3>
@@ -190,7 +235,7 @@
             <div id="chartContainer" class="grid" style="margin-top: 30px;"></div>
             <div id ="lineDataSummaryContainer">
               <!-- <h4 style="margin-top: 20px;">Change over time summary</h4> -->
-              <button class="accordion-button"><h4 class="accordion-header">Change over time summary </h4>(click to expand or hide) </button>
+              <button class="accordion-button"><h4 class="accordion-header">Change over time summary </h4> </button>
               <div class="panel">
               <p class="data_summary" id = "data_summary_2" style="margin-bottom: 10px; margin-top: 10px;"></p>
               <button class="btn" id="copyTextButton2" style="margin-bottom: 10px;">Copy Data Summary</button>
@@ -206,7 +251,7 @@
               
             <!-- accordion section    -->
               <!-- <h3>Notes</h3> -->
-            <button class="accordion-button"><h3 class="accordion-header">Notes </h3>(click to expand or hide) </button>
+            <button class="accordion-button"><h3 class="accordion-header">Notes </h3> </button>
               <div class="panel">
                 <p id = "measureNotesParagraph" style="margin-bottom: 0px; font-weight: bold;font-size: 18px;">Notes on <span class = "measure_title" style="font-weight: bold;font-size: 18px;"></span></p>
                 <p id = "notes_in_measure"></p>
@@ -259,7 +304,7 @@
           <div class="logo-wrapper d-none d-lg-block mt-4">
             <div class="logo-div">
               <p class="mb-2" style="font-size: 1.2rem; margin-bottom: 0.5rem;">Funded by</p>
-              <a href="https://www.executiveoffice-ni.gov.uk/" target="_blank" rel="noopener noreferrer"><img id="teo-logo" src="img/logo-colour-unstacked-teo.svg" alt="TEO logo. Clicking image takes user to the Executive Office website"></a>
+              <a href="https://www.executiveoffice-ni.gov.uk/" ><img id="teo-logo" src="img/logo-colour-unstacked-teo.svg" alt="The Executive Office homepage"></a>
             </div>
           </div>
           <!-- /LOGO large -->
@@ -270,13 +315,16 @@
       <div class="col-12 col-lg-4" id="rightCol">
         <div class="home-side">
           <div class="div-style-bar p-4" style="margin-top: 0;">
-            <h4 class="text-dark mb-3">Search by keyword or theme</h4>
-            <div class="search-container" id="search-container">
-              <input type="text" id="search-bar" placeholder="Search..." aria-label="Search"/>
+            <h4 class="text-dark mb-3">Search this site</h4>
+            <div class="search-container w-100" id="search-container">
+              <input type="text" id="search-bar" placeholder="Enter keyword or theme..." aria-label="Search"/>
+              <button class="btn" id="search-button" aria-label="Search button"><i class="bi bi-search"></i></button>
               <div id="dropdown"></div>
             </div>
           </div>
 
+          
+          </div>
           <form>
             <div id="all-meas-btn" class="div-style-bar p-4">
               <button class="btn all-measures-btn w-100" name="allmeasures">
@@ -318,22 +366,36 @@
             
             <div class="all-measures-div">
 <div class="row align-items-start">
-                  <div class="left-section">
-                  <h3>Filter measures by:</h3>
-                              <div class="form-group">
-              <select id="departmentSelect" class="form-control" multiple="multiple" role = "listbox" aria-multiselectable="true" aria-label="Department filter. Use spacebar to select and deselect options.">
-                  <option value="Census">Census 2021</option>
-                  <option value="Department for Communities">Department for Communities</option>
-                  <option value="Department for Infrastructure">Department for Infrastructure</option>
-                  <option value="Department for the Economy">Department for the Economy</option>
-                  <option value="Department of Agriculture, Environment and Rural Affairs">Department of Agriculture, Environment and Rural Affairs</option>
-                  <option value="Department of Education">Department of Education</option>
-                  <option value="Department of Finance">Department of Finance</option>
-                  <option value="Department of Health">Department of Health</option>
-                  <option value="Department of Justice">Department of Justice</option>
-                  <option value="The Executive Office">The Executive Office</option>
-              </select>
-            </div>
+                  <div class="left-section all-measures-filters">
+                  <div class="all-measures-filter">
+                    <h3>Filter measures by:</h3>
+                    <div class="form-group">
+                      <select id="departmentSelect" class="form-control" multiple="multiple" role="listbox" aria-multiselectable="true" aria-label="Department filter. Use spacebar to select and deselect options.">
+                        <option value="Census">Census 2021</option>
+                        <option value="Department for Communities">Department for Communities</option>
+                        <option value="Department for Infrastructure">Department for Infrastructure</option>
+                        <option value="Department for the Economy">Department for the Economy</option>
+                        <option value="Department of Agriculture, Environment and Rural Affairs">Department of Agriculture, Environment and Rural Affairs</option>
+                        <option value="Department of Education">Department of Education</option>
+                        <option value="Department of Finance">Department of Finance</option>
+                        <option value="Department of Health">Department of Health</option>
+                        <option value="Department of Justice">Department of Justice</option>
+                        <option value="The Executive Office">The Executive Office</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="all-measures-filter">
+                    <h3>Filter measures by:</h3>
+                    <div class="form-group">
+                      <select id="indicatorSelect" class="form-control" multiple="multiple" role="listbox" aria-multiselectable="true" aria-label="Indicator filter. Use spacebar to select and deselect options."></select>
+                    </div>
+                  </div>
+                  <div class="all-measures-filter">
+                    <h3>Filter measures by:</h3>
+                    <div class="form-group">
+                      <select id="measureSelect" class="form-control measure-filter-select" multiple="multiple" role="listbox" aria-multiselectable="true" aria-label="Measure filter. Use spacebar to select and deselect options."></select>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -406,7 +468,7 @@
 <div class="row align-items-start gx-3 gx-lg-3 header-row">
   <!-- Left: selector -->
   <div class="col-12 col-lg-5 left-section">
-    <h4 class="mb-0">Filter measures by:</h4>
+    <h4 class="mb-0">Filter measures <br> produced by:</h4>
     <div class="toggle-container">
 
             <select id="multiple-checkboxes" class="form-select w-100" multiple="multiple" role="listbox" aria-multiselectable="true" aria-label="Department filter. Use spacebar to select and deselect options.">
@@ -466,40 +528,40 @@
           <div class="col-md-4">
             <h4 class="footer-header">Data Tools</h4>
             <ul class="list-unstyled">
-              <li><a href="https://explore.nisra.gov.uk/local-stats/" target="_blank" rel="noopener noreferrer">Local Statistics Explorer <span class="visually-hidden">(opens in a new tab)</span></a></li>
-              <li><a href="https://data.nisra.gov.uk" target="_blank" rel="noopener noreferrer">Data Portal <span class="visually-hidden">(opens in a new tab)</span></a></li>
-              <li><a href="https://build.nisra.gov.uk/en/" target="_blank" rel="noopener noreferrer">Census Flexible Table Builder <span class="visually-hidden">(opens in a new tab)</span></a></li>
+              <li><a href="https://explore.nisra.gov.uk/local-stats/" >Local Statistics Explorer </a></li>
+              <li><a href="https://data.nisra.gov.uk" >Data Portal </a></li>
+              <li><a href="https://build.nisra.gov.uk/en/" >Census Flexible Table Builder </a></li>
             </ul>
           </div>
           <div class="col-md-4">
             <h4 class="footer-header">Corporate</h4>
             <ul class="list-unstyled">
-              <li><a href="https://www.nisra.gov.uk/" target="_blank" rel="noopener noreferrer">NISRA website <span class="visually-hidden">(opens in a new tab)</span></a></li>
-              <li><a href="https://www.nisra.gov.uk/about-us/careers" target="_blank" rel="noopener noreferrer">Careers <span class="visually-hidden">(opens in a new tab)</span></a></li>
-              <li><a href="https://www.nisra.gov.uk/contact" target="_blank" rel="noopener noreferrer">Contact <span class="visually-hidden">(opens in a new tab)</span></a></li>
+              <li><a href="https://www.nisra.gov.uk/" >NISRA website </a></li>
+              <li><a href="https://www.nisra.gov.uk/about-us/careers" >Careers </a></li>
+              <li><a href="https://www.nisra.gov.uk/contact" >Contact</a></li>
             </ul>
           </div>
-          <div class="col-md-4" style="padding-bottom: 2rem">
+          <div class="col-md-4 footer-social" style="padding-bottom: 2rem">
             <h4 class="footer-header">Follow</h4>
             <ul class="list-inline">
               <li class="list-inline-item">
                 <a href="https://www.facebook.com/nisra.gov.uk">
-                  <img src="img/facebook-brands-solid-full.svg" alt="Facebook" class="img-50">
+                  <img src="img/facebook-brands-solid-full.svg" alt="Facebook" role="img" class="img-50"/>
                 </a>
               </li>
               <li class="list-inline-item">
                 <a href="https://x.com/NISRA/">
-                  <img src="img/x-twitter-brands-solid-full.svg"alt="X" class="img-50"/>
+                  <img src="img/x-twitter-brands-solid-full.svg" alt="X" role="img" class="img-50"/>
                 </a>
               </li>
               <li class="list-inline-item">
                 <a href="https://www.youtube.com/user/nisrastats">
-                  <img src="img/youtube-brands-solid-full.svg" alt="Youtube" class="img-50"/>
+                  <img src="img/youtube-brands-solid-full.svg" alt="Youtube" role="img" class="img-50"/>
                 </a>
               </li>
               <li class="list-inline-item">
                 <a href="https://www.linkedin.com/company/northern-ireland-statistics-and-research-agency/">
-                  <img src="img/linkedin-in-brands-solid-full.svg" alt="LinkedIn" class="img-50"/>
+                  <img src="img/linkedin-in-brands-solid-full.svg" alt="LinkedIn" role="img" class="img-50"/>
                 </a>
               </li>
               <li class="list-inline-item">
@@ -513,15 +575,15 @@
 
         <!-- Horizontal list with separators -->
         <ul class="list-inline footer-links text-center mb-0">
-          <li class="list-inline-item"><a href="https://www.nisra.gov.uk/crown-copyright" target="_blank" rel="noopener noreferrer">© Crown Copyright</a></li>
+          <li class="list-inline-item"><a href="https://www.nisra.gov.uk/crown-copyright" >© Crown Copyright</a></li>
           <li class="list-inline-item">|</li>
-          <li class="list-inline-item"><a href="https://www.nisra.gov.uk/terms-and-conditions" target="_blank" rel="noopener noreferrer">Terms and conditions</a></li>
+          <li class="list-inline-item"><a href="https://www.nisra.gov.uk/terms-and-conditions" >Terms and conditions</a></li>
           <li class="list-inline-item">|</li>
-          <li class="list-inline-item"><a href="https://www.nisra.gov.uk/cookies" target="_blank" rel="noopener noreferrer">Cookies</a></li>
+          <li class="list-inline-item"><a href="https://www.nisra.gov.uk/cookies" >Cookies</a></li>
           <li class="list-inline-item">|</li>
-          <li class="list-inline-item"><a href="https://www.nisra.gov.uk/nisra-privacy-notice" target="_blank" rel="noopener noreferrer">Privacy</a></li>
+          <li class="list-inline-item"><a href="https://www.nisra.gov.uk/nisra-privacy-notice" >Privacy</a></li>
           <li class="list-inline-item">|</li>
-          <li class="list-inline-item"><a href="https://datavis.nisra.gov.uk/dissemination/accessibility-statement-visualisations.html" target="_blank" rel="noopener noreferrer">Accessibility statement</a></li>
+          <li class="list-inline-item"><a href="https://datavis.nisra.gov.uk/dissemination/accessibility-statement-visualisations.html" >Accessibility statement</a></li>
         </ul>
 
       </div>
@@ -544,6 +606,13 @@
 
   console.log("Dataset: ", data )
 
+const dropdown = document.getElementById("downloadDropdown");
+const menu = document.querySelector(".dropdown-menu");
+
+dropdown.addEventListener("click", () => {
+    menu.classList.toggle("show");
+});
+
   const measure_code = Object.entries(data)
     .filter(([key, value]) => key.endsWith('_metadata') && value.dataset)
     .map(([_, value]) => value.dataset);
@@ -558,12 +627,24 @@
     title: value.title
   }));
 
+  const datasetTitleLookup = Object.fromEntries(
+    datasetsWithTitles.map(({ dataset, title }) => [dataset, title])
+  );
+
   let lookupTableEqCode = data.lookup_table_eq_code;
   let lookupTableDisplayGrp = data.lookup_table_display_grp;
   let lookupTableMeasureTitle = data.lookup_table_measure_title;
   let lookupTableDatasetLong = data.lookup_table_dataset_long;
   
+  const sortedMeasureKeys = Object.keys(lookupTableMeasureTitle || {}).sort((a, b) => {
+    // Sort by the actual measure title that appears in the table
+    const titleA = (lookupTableMeasureTitle[a] && lookupTableMeasureTitle[a][0]) || a;
+    const titleB = (lookupTableMeasureTitle[b] && lookupTableMeasureTitle[b][0]) || b;
+    return titleA.localeCompare(titleB, undefined, { sensitivity: 'base' });
+  });
+
   console.log("lookupTableMeasureTitle", lookupTableMeasureTitle)
+  console.log("All Measures sorted keys", sortedMeasureKeys)
 
   // Updated function to ensure more precise matching of measure and second token (MG)
   function filterVariablesByName(data, [measureId, secondToken]) {
@@ -772,11 +853,14 @@
         throw new Error("lookupTable must be a valid object");
     }
 
-    if (!Object.prototype.hasOwnProperty.call(lookupTable, key)) {
-        throw new Error(`Key "${key}" not found in lookupTable`);
+    if (key === undefined || key === null || key === "") {
+        return undefined;
     }
 
-    // Return the corresponding value from the lookup table
+    if (!Object.prototype.hasOwnProperty.call(lookupTable, key)) {
+        return undefined;
+    }
+
     return lookupTable[key];
   }
 
@@ -901,7 +985,7 @@
       }
 
       if (typeof matchString !== 'string' || matchString.trim() === "") {
-          throw new Error("matchString must be a non-empty string");
+          return [];
       }
 
       // Filter keys in `data` that contain `matchString`
@@ -1043,6 +1127,13 @@ function wrapByCharCountHTML(text, maxChars = 17) {
   }
 })();
 
+const measureLookupPromise = fetch('./measure_group_lookup.json').then(response => {
+  if (!response.ok) {
+    throw new Error(`Failed to load measure lookup: ${response.status}`);
+  }
+  return response.json();
+});
+
 document.addEventListener('DOMContentLoaded', function () {
   
   document.getElementById("otherheader").innerHTML = `Explore more on ${measureTitle}`;
@@ -1180,8 +1271,7 @@ function updateMeasuresHeader(selectedDepts = [], allDepts = []) {
 let dataArray = [];
 const selectedGroup = window_url.slice(window_url.indexOf("home=") + 5);
 
-fetch('./measure_group_lookup.json')
-  .then(response => response.json())
+measureLookupPromise
   .then(measure_lookup => {
     // Enrich the array
     dataArray = measure_lookup.map(entry => ({
@@ -1207,7 +1297,29 @@ fetch('./measure_group_lookup.json')
     const $deptSelect = $('#multiple-checkboxes');
     $deptSelect.empty(); // Clear previous options
 
-    departmentsForGroup.forEach(dept => {
+    const departmentOrder = [
+      "Department of Agriculture, Environment and Rural Affairs",
+      "Department for Communities",
+      "Department for the Economy",
+      "Department of Education",
+      "Department of Finance",
+      "Department of Health",
+      "Department for Infrastructure",
+      "Department of Justice",
+      "The Executive Office"
+    ];
+    
+    const sortedDepartmentsForGroup = [...departmentsForGroup].sort((a, b) => {
+      const aIndex = departmentOrder.indexOf(a);
+      const bIndex = departmentOrder.indexOf(b);
+    
+      const aOrder = aIndex === -1 ? departmentOrder.length : aIndex;
+      const bOrder = bIndex === -1 ? departmentOrder.length : bIndex;
+    
+      return aOrder - bOrder;
+    });
+
+    sortedDepartmentsForGroup.forEach(dept => {
       $deptSelect.append(`<option value="${dept}">${dept}</option>`);
     });
 
@@ -1690,12 +1802,32 @@ document.addEventListener('click', function (e) {
     // Partition data into nested groups and non-nested items
     dataArray.forEach(item => {      
       if (item.Nested === 'TRUE') {
-          const groupKey = item["Associated Theme"] ?? "Other";
-          if (!nestedGroups[groupKey]) nestedGroups[groupKey] = [];
-          nestedGroups[groupKey].push(item);
-      } else {
+
+    const theme = item["Associated Theme"] ?? "Other";
+    const subTheme = item["SubTheme"] ?? "Other";
+
+    if (!nestedGroups[theme]) {
+          nestedGroups[theme] = {};
+      }
+
+      if (!nestedGroups[theme][subTheme]) {
+          nestedGroups[theme][subTheme] = [];
+      }
+
+      nestedGroups[theme][subTheme].push(item);
+    } else {
           nonNested.push(item);
       }
+    });
+
+    nonNested.sort((a, b) => {
+      const aLabel = a.Measure_Name || enrichedLookup[a.Code]?.measure || 'Unnamed Measure';
+      const bLabel = b.Measure_Name || enrichedLookup[b.Code]?.measure || 'Unnamed Measure';
+
+      const aPriority = aLabel === "Usual resident population" ? 0 : 1;
+      const bPriority = bLabel === "Usual resident population" ? 0 : 1;
+
+      return aPriority - bPriority;
     });
 
     // Render non-nested buttons
@@ -1719,22 +1851,66 @@ document.addEventListener('click', function (e) {
     let collapseIndex = 0;
     window.__nestedOverlayContent = {}; // reset each render
 
-    for (const [groupName, items] of Object.entries(nestedGroups)) {
+    // for (const [groupName, items] of Object.entries(nestedGroups)) {
+    for (const [groupName, items] of Object.entries(nestedGroups)
+      .sort(([groupA], [groupB]) =>
+      groupA.localeCompare(groupB, undefined, { sensitivity: 'base' })
+      )) {
       const overlayId = `overlay${collapseIndex}`;
       const titleId = `ovl-title-${collapseIndex}`;
 
-      // Build inner child buttons
-      const childButtons = items.map(item => {
-        const label = item.Measure_Name || enrichedLookup[item.Code]?.measure || 'Unnamed Measure';
-        return `
-          <div class="mb-2">
-            <button form="measuresPageForm" type="submit" name="key" value="${item.Code}"
-              class="btn btn-outline-primary btn-block">
-              ${label}
-            </button>
-          </div>
-        `;
-      }).join("");
+      // Build inner child buttons grouped by SubTheme
+      const childButtons = Object.entries(items)
+        .sort(([a], [b]) =>
+          a.localeCompare(b, undefined, { sensitivity: 'base' })
+        )
+        .map(([subTheme, subItems]) => {
+
+          const buttons = subItems
+            .sort((a, b) => {
+              const aLabel = a.Measure_Name || enrichedLookup[a.Code]?.measure || '';
+              const bLabel = b.Measure_Name || enrichedLookup[b.Code]?.measure || '';
+              return aLabel.localeCompare(bLabel, undefined, { sensitivity: 'base' });
+            })
+            .map(item => {
+              const label = item.Measure_Name || enrichedLookup[item.Code]?.measure || 'Unnamed Measure';
+
+              return `
+                <div class="mb-2 ms-3">
+                  <button form="measuresPageForm"
+                          type="submit"
+                          name="key"
+                          value="${item.Code}"
+                          class="btn btn-outline-primary btn-block">
+                    ${label}
+                  </button>
+                </div>
+              `;
+            })
+            .join("");
+
+          const useAccordion =
+            subItems.length > 1 &&
+            subItems[0].useSubThemeAccordion === "Yes";
+            console.log(subItems[0]);
+
+          if (!useAccordion) {
+            return buttons;
+          }
+
+          return `
+            <details class="mb-3 subtheme-details">
+              <summary class="btn btn-primary btn-block text-left subtheme-summary">
+                ${subTheme}
+              </summary>
+
+              <div class="mt-2 subtheme-content">
+                ${buttons}
+              </div>
+            </details>
+          `;
+        })
+        .join("");
 
       // Outer (parent) button that triggers overlay
       buttonRow.innerHTML += `
@@ -1776,6 +1952,36 @@ document.addEventListener('click', function (e) {
         const labelledById = btn.getAttribute("data-overlay-title-id");
         openNestedOverlay(btn, window.__nestedOverlayContent[id] || "", { labelledById });
       });
+
+      setTimeout(() => {
+
+        document
+          .querySelectorAll(".subtheme-accordion")
+          .forEach(acc => {
+
+            acc.addEventListener("click", () => {
+
+              const panel = document.getElementById(
+                acc.getAttribute("data-target")
+              );
+
+              const expanded =
+                acc.getAttribute("aria-expanded") === "true";
+
+              acc.setAttribute(
+                "aria-expanded",
+                (!expanded).toString()
+              );
+
+              panel.style.display =
+                expanded ? "none" : "block";
+            });
+
+          });
+
+      }, 0);
+
+
 
       btn.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -1951,29 +2157,40 @@ function formatListWithAnd(items, useOxfordComma = false) {
  * - If all selected: same as default.
  * - Otherwise: "Measures available for X and Y" etc.
  */
-function updateMeasuresHeaderForDepartments(selectedDepts, allDepts) {
+function updateMeasuresHeaderForFilters(
+  selectedDepts,
+  allDepts,
+  selectedIndicators = []
+) {
   const headerEl = document.getElementById('measures-header-all-meas');
   if (!headerEl) return;
 
   const selected = (selectedDepts || []).filter(Boolean);
   const all = (allDepts || []).filter(Boolean);
+  const indicators = (selectedIndicators || []).filter(Boolean);
 
   const noneSelected = selected.length === 0;
   const allSelected = all.length > 0 && selected.length === all.length;
 
-  if (noneSelected) {
+  if (noneSelected && indicators.length === 0) {
     headerEl.textContent = 'No filters applied - showing all measures';
     return;
-  } else if (allSelected) {
+  } else if (allSelected && indicators.length === 0) {
     headerEl.textContent = 'All Departments selected - showing all measures';
     return;
   }
 
-  const formatted = formatListWithAnd(selected /* , true */); // pass true for Oxford comma
-  headerEl.textContent = `Measures available for ${formatted}`;
+  const filters = [];
+  if (selected.length > 0 && !allSelected) {
+    filters.push(`departments ${formatListWithAnd(selected)}`);
+  }
+  if (indicators.length > 0) {
+    filters.push(`indicators ${formatListWithAnd(indicators)}`);
+  }
+  headerEl.textContent = `Measures available for ${filters.join(' and ')}`;
 }
 
-$(function () {
+measureLookupPromise.then(measure_lookup => {
   // Populate multiselect with long department names from enrichedLookups
   const $deptSelect = $('#departmentSelect');
   $deptSelect.empty();
@@ -1984,10 +2201,143 @@ $(function () {
       .map(d => d?.department?.trim())
       .filter(Boolean)
   )];
-
+  // customer departmnet order for sorting
+  const departmentOrder = [
+    "Department of Agriculture, Environment and Rural Affairs",
+    "Department for Communities",
+    "Department for the Economy",
+    "Department of Education",
+    "Department of Finance",
+    "Department of Health",
+    "Department for Infrastructure",
+    "Department of Justice",
+    "The Executive Office"
+  ];
+  
+  uniqueDepartments.sort((a, b) => {
+    const aIndex = departmentOrder.indexOf(a);
+    const bIndex = departmentOrder.indexOf(b);
+  
+    const aOrder = aIndex === -1 ? departmentOrder.length : aIndex;
+    const bOrder = bIndex === -1 ? departmentOrder.length : bIndex;
+  
+    return aOrder - bOrder;
+  });
+  
   uniqueDepartments.forEach(dept => {
     $deptSelect.append(`<option value="${dept}">${dept}</option>`);
   });
+
+  const selectedDepartmentsFromUrl = [...new Set(
+    new URLSearchParams(window.location.search).getAll('department')
+  )].filter(dept => uniqueDepartments.includes(dept));
+  $deptSelect.val(selectedDepartmentsFromUrl); 
+
+  const indicatorFilterData = [
+    { indicator: 'Good Relations', measureCode: 'comr', department: 'The Executive Office' },
+    { indicator: 'Good Relations', measureCode: 'shar', department: 'The Executive Office' },
+    { indicator: 'Good Relations', measureCode: 'culr', department: 'The Executive Office' },
+    { indicator: 'Good Relations', measureCode: 'resp', department: 'The Executive Office' },
+    { indicator: 'Wellbeing', measureCode: 'self', department: 'The Executive Office' },
+    { indicator: 'Wellbeing', measureCode: 'lone', department: 'The Executive Office' },
+    { indicator: 'Racial Equality', measureCode: 'tper', department: 'Department of Justice' },
+    { indicator: 'Racial Equality', measureCode: 'tcri', department: 'Department of Justice' }
+  ];
+  const indicatorByMeasure = new Map(
+    indicatorFilterData.map(({ measureCode, indicator }) => [measureCode, indicator])
+  );
+  const getAvailableIndicators = departments => [...new Set(
+    indicatorFilterData
+      .filter(item => departments.length === 0 || departments.includes(item.department))
+      .map(item => item.indicator)
+  )].sort((a, b) => a.localeCompare(b));
+
+  const $indicatorSelect = $('#indicatorSelect');
+  let indicatorMultiselectInitialized = false;
+  const updateIndicatorOptions = (departments, selectedIndicators = []) => {
+    const availableIndicators = getAvailableIndicators(departments);
+    const validIndicators = selectedIndicators.filter(indicator => availableIndicators.includes(indicator));
+
+    $indicatorSelect.empty();
+    availableIndicators.forEach(indicator => {
+      $indicatorSelect.append($('<option>', { value: indicator, text: indicator }));
+    });
+    $indicatorSelect.val(validIndicators);
+    if (indicatorMultiselectInitialized) {
+      $indicatorSelect.multiselect('rebuild');
+    }
+
+    return validIndicators;
+  };
+
+  const filterParams = new URLSearchParams(window.location.search);
+  const selectedIndicatorsFromUrl = [...new Set([
+    ...filterParams.getAll('indicator'),
+    ...(filterParams.has('indicator') ? [] : filterParams.getAll('theme'))
+  ])];
+  const initialIndicators = updateIndicatorOptions(
+    selectedDepartmentsFromUrl,
+    selectedIndicatorsFromUrl
+  );
+
+  const $measureSelect = $('#measureSelect');
+  const measureTitlesByCode = new Map(
+    sortedMeasureKeys.map(code => [code, lookupTableMeasureTitle[code]?.[0] || code])
+  );
+  const selectedMeasuresFromUrl = [...new Set(
+    filterParams.getAll('m')
+  )].filter(code => measureTitlesByCode.has(code));
+  let measureMultiselectInitialized = false;
+  const updateMeasureOptions = (departments, selectedMeasures = []) => {
+    const availableMeasures = sortedMeasureKeys.filter(code => {
+      const department = enrichedLookups[code]?.department?.trim();
+      return departments.length === 0 || departments.includes(department);
+    });
+    const validMeasures = selectedMeasures.filter(code => availableMeasures.includes(code));
+
+    $measureSelect.empty();
+    availableMeasures.forEach(code => {
+      $measureSelect.append($('<option>', {
+        value: code,
+        text: measureTitlesByCode.get(code)
+      }));
+    });
+    $measureSelect.val(validMeasures);
+    if (measureMultiselectInitialized) {
+      $measureSelect.multiselect('rebuild');
+    }
+
+    return validMeasures;
+  };
+  const initialMeasures = updateMeasureOptions(
+    selectedDepartmentsFromUrl,
+    selectedMeasuresFromUrl
+  );
+
+  const updateFilterUrl = (departments, indicators, measures) => {
+    const currentUrl = new URL(window.location.href);
+    currentUrl.searchParams.delete('department');
+    departments.forEach(dept => currentUrl.searchParams.append('department', dept));
+    currentUrl.searchParams.delete('indicator');
+    currentUrl.searchParams.delete('theme');
+    indicators.forEach(indicator => currentUrl.searchParams.append('indicator', indicator));
+    currentUrl.searchParams.delete('m');
+    measures.forEach(measure => currentUrl.searchParams.append('m', measure));
+    window.history.replaceState(
+      null,
+      '',
+      `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`
+    );
+  };
+
+  const renderFilteredTable = (departments, indicators, measures) => {
+    updateMeasuresHeaderForFilters(
+      departments,
+      uniqueDepartments,
+      indicators
+    );
+    renderTable(departments, indicators, measures);
+  };
 
   // Initialize multiselect
   $deptSelect.multiselect({
@@ -2000,14 +2350,58 @@ $(function () {
     },
     onChange: function () {
       const selected = $('#departmentSelect').val() || [];
-
-      // Update header based on selection
-      updateMeasuresHeaderForDepartments(selected, uniqueDepartments);
-
-      // Render table rows for the selected departments
-      renderTable(selected);
+      const currentIndicators = $('#indicatorSelect').val() || [];
+      const currentMeasures = $('#measureSelect').val() || [];
+      const selectedIndicators = updateIndicatorOptions(selected, currentIndicators);
+      const measures = updateMeasureOptions(selected, currentMeasures);
+      updateFilterUrl(selected, selectedIndicators, measures);
+      renderFilteredTable(selected, selectedIndicators, measures);
     }
   });
+
+  $indicatorSelect.multiselect({
+    includeSelectAllOption: false,
+    enableFiltering: false,
+    buttonWidth: '180px',
+    nonSelectedText: 'Indicator',
+    buttonText: function () {
+      return 'Policy Area';
+    },
+    onChange: function () {
+      const departments = $('#departmentSelect').val() || [];
+      const indicators = $('#indicatorSelect').val() || [];
+      const measures = $('#measureSelect').val() || [];
+      updateFilterUrl(departments, indicators, measures);
+      renderFilteredTable(departments, indicators, measures);
+    }
+  });
+  indicatorMultiselectInitialized = true;
+
+  $measureSelect.multiselect({
+    includeSelectAllOption: false,
+    enableFiltering: true,
+    enableCaseInsensitiveFiltering: true,
+    filterPlaceholder: 'Search measures...',
+    includeFilterClearBtn: true,
+    maxHeight: 320,
+    buttonWidth: '240px',
+    nonSelectedText: 'Measure',
+    buttonText: function () {
+      return 'Measure';
+    },
+    onChange: function () {
+      const departments = $('#departmentSelect').val() || [];
+      const indicators = $('#indicatorSelect').val() || [];
+      const measures = $('#measureSelect').val() || [];
+      updateFilterUrl(departments, indicators, measures);
+      renderFilteredTable(departments, indicators, measures);
+    }
+  });
+  $measureSelect.siblings('.btn-group')
+    .addClass('measure-filter-group')
+    .find('.multiselect-container')
+    .addClass('measure-filter-menu');
+  measureMultiselectInitialized = true;
 
   // -------------------------------
   // Table references
@@ -2040,19 +2434,29 @@ $(function () {
   // -------------------------------
   // Render table body (filtered)
   // -------------------------------
-  function renderTable(selectedDepartmentsArray = []) {
+  function renderTable(
+    selectedDepartmentsArray = [],
+    selectedIndicatorsArray = [],
+    selectedMeasuresArray = []
+  ) {
     // Clear previous rows
     tbody.innerHTML = '';
 
-    for (const measureKey in lookupTableMeasureTitle) {
+    for (const measureKey of sortedMeasureKeys) {
       const department = enrichedLookups[measureKey]?.department?.trim();
       if (!department) continue;
 
-      const includeRow =
+      const includeDepartment =
         selectedDepartmentsArray.length === 0 ||
         selectedDepartmentsArray.includes(department);
 
-      if (!includeRow) continue;
+      const includeIndicatorOrMeasure =
+        (selectedIndicatorsArray.length === 0 &&
+          selectedMeasuresArray.length === 0) ||
+        selectedIndicatorsArray.includes(indicatorByMeasure.get(measureKey)) ||
+        selectedMeasuresArray.includes(measureKey);
+
+      if (!includeDepartment || !includeIndicatorOrMeasure) continue;
 
       const row = document.createElement('tr');
 
@@ -2102,9 +2506,13 @@ $(function () {
   // Initial render
   // -------------------------------
   buildHeader();
-  updateMeasuresHeaderForDepartments([], uniqueDepartments);
-  renderTable();
-});
+  updateMeasuresHeaderForFilters(
+    selectedDepartmentsFromUrl,
+    uniqueDepartments,
+    initialIndicators
+  );
+  renderTable(selectedDepartmentsFromUrl, initialIndicators, initialMeasures);
+}).catch(error => console.error('Error initializing all measures table:', error));
 
 // Create home page s75 buttons dynamically
 const container = document.getElementById('s75-groups-container');
@@ -2141,7 +2549,10 @@ for (const key in lookupTableDisplayGrp) {
   }
 
   const s75_btns = destcontainer.getElementsByTagName('button');
-  const s75AvaiMeasures = returnAvailableS75ByLookup(data, ind, invertedLookupEqCode);
+  const activeMeasureKey = measureKey || ind;
+  const s75AvaiMeasures = activeMeasureKey
+    ? returnAvailableS75ByLookup(data, activeMeasureKey, invertedLookupEqCode)
+    : Object.keys(lookupTableDisplayGrp);
 
   for (let n = 0; n < s75_btns.length; n++) {
     if (s75AvaiMeasures.includes(s75_btns[n].value)) {
@@ -2358,8 +2769,8 @@ let selections = window_url.slice(window_url.indexOf("?") + 1).split("&");
 
   }}
 
-  if (window_url.indexOf("?") > -1) {
-  // run if there is a '?' in the url
+  if (window_url.indexOf("?") > -1 && ind && group) {
+  // run if there is a '?' in the url and both key and s75 group are available
 
   // Update document title
   measureTitle = lookupValueByKey(ind, lookupTableMeasureTitle);
@@ -2373,33 +2784,92 @@ let selections = window_url.slice(window_url.indexOf("?") + 1).split("&");
   // ################################################################################
   // ################################################################################
 
-  let yearLabels = filterVariablesByName(data, [ind, 'line_labels']);
-  //let niLineData = filterVariablesByName(data, [ind, 'ni_']); ()
-  let niLineData = filterVariablesByName(data, [ind, "_ni_line_data"]);
-  let niAvgLine = niLineData[niLineData.length - 1];
+  let yearLabels = [];
+  let niLineData = [];
+  let niAvgLine = 0;
+  let isException = false;
+  let eqGrpCatLabelsName = "";
+  let eqGrpCatLabels = [];
+  let eqGrpCatLineData = {};
+  let eqGrpLciCatLineData = {};
+  let eqGrpUciCatLineData = {};
+  let eqGrpCatBarData = [];
+  let eqGrpLciCatBarData = [];
+  let eqGrpUciCatBarData = [];
+  let numEQGrpCats = 0;
+  let startYear;
+  let latestYear;
+  let datasetLongName;
+  let s75CatMeasuresTitle = [];
+  let s75CatNotesLabelsName = "";
+  let s75CatNotesLabels = [];
+  let furtherInfo;
+  let s75grps = [];
+  let chartInstance = null;
+  let lineChartInstance = null;
 
+  if (ind && group) {
+    yearLabels = filterVariablesByName(data, [ind, 'line_labels']);
+    //let niLineData = filterVariablesByName(data, [ind, 'ni_']); ()
+    niLineData = filterVariablesByName(data, [ind, "_ni_line_data"]);
+    
+    niAvgLine = niLineData[niLineData.length - 1];
+if (
+  niAvgLine === null ||
+  niAvgLine === undefined ||
+  niAvgLine === "NA" ||
+  niAvgLine === "N/A" ||
+  Number.isNaN(Number(niAvgLine))
+) {
+  niAvgLine = null;
+}
   // Check if this s75 and key combination should be treated as NI = 100
-  let isException = isNi100Exception(group, ind);
+  isException = isNi100Exception(group, ind);
 
   if (isException) {
-      niAvgLine = 100;
+    niAvgLine = 100;
+  } else {
+    const rawNiValue = niLineData[niLineData.length - 1];
+    
+    const niValue =
+      niAvgLine === null ||
+      niAvgLine === undefined ||
+      niAvgLine === "" ||
+      String(niAvgLine).trim() === "" ||
+      niAvgLine === "NA" ||
+      niAvgLine === "N/A" ||
+      Number.isNaN(Number(niAvgLine))
+    ? null
+    : Number(niAvgLine);
+
+   niAvgLine =
+    rawNiValue === null ||
+    rawNiValue === undefined ||
+    rawNiValue === "" ||
+    String(rawNiValue).trim() === "" ||
+    rawNiValue === "NA" ||
+    rawNiValue === "N/A" ||
+    Number.isNaN(Number(rawNiValue))
+    ? null
+    : Number(rawNiValue);
   }
-  let eqGrpCatLabelsName =  "_" + group + "_category_labels";
-  let eqGrpCatLabels = filterVariablesByName(data, [ind, eqGrpCatLabelsName]);
-  let eqGrpCatLineData = filterVariablesByLookup(data, group, ind, lookupTableEqCode);
-  let eqGrpLciCatLineData = filterLciVariablesByLookup(data, group, ind, lookupTableEqCode);
-  let eqGrpUciCatLineData = filterUciVariablesByLookup(data, group, ind, lookupTableEqCode);
-  let eqGrpCatBarData = Object.values(eqGrpCatLineData).map(value => value[value.length - 1]);
-  let eqGrpLciCatBarData = Object.values(eqGrpLciCatLineData).map(value => value[value.length - 1]);
-  let eqGrpUciCatBarData = Object.values(eqGrpUciCatLineData).map(value => value[value.length - 1]);
-  let numEQGrpCats = eqGrpCatLabels.length;
-  let startYear = filterMetadataFromData(data, ind, "start_year");
-  let latestYear = filterMetadataFromData(data, ind, "end_year");
-  let datasetLongName = lookupValueByKey(ind, lookupTableDatasetLong);
-  let s75CatMeasuresTitle = mapPrefixesToLookup(s75CatMeasures, lookupTableMeasureTitle);
-  let s75CatNotesLabelsName =  "_" + group + "_section75_notes";
-  let s75CatNotesLabels = filterVariablesByName(data, [ind, s75CatNotesLabelsName]);
-  let furtherInfo = data[`${ind}_further_information`];
+
+  eqGrpCatLabelsName =  "_" + group + "_category_labels";
+  eqGrpCatLabels = filterVariablesByName(data, [ind, eqGrpCatLabelsName]);
+  eqGrpCatLineData = filterVariablesByLookup(data, group, ind, lookupTableEqCode);
+  eqGrpLciCatLineData = filterLciVariablesByLookup(data, group, ind, lookupTableEqCode);
+  eqGrpUciCatLineData = filterUciVariablesByLookup(data, group, ind, lookupTableEqCode);
+  eqGrpCatBarData = Object.values(eqGrpCatLineData).map(value => value[value.length - 1]);
+  eqGrpLciCatBarData = Object.values(eqGrpLciCatLineData).map(value => value[value.length - 1]);
+  eqGrpUciCatBarData = Object.values(eqGrpUciCatLineData).map(value => value[value.length - 1]);
+  numEQGrpCats = eqGrpCatLabels.length;
+  startYear = filterMetadataFromData(data, ind, "start_year");
+  latestYear = filterMetadataFromData(data, ind, "end_year");
+  datasetLongName = lookupValueByKey(ind, lookupTableDatasetLong);
+  s75CatMeasuresTitle = mapPrefixesToLookup(s75CatMeasures, lookupTableMeasureTitle);
+  s75CatNotesLabelsName =  "_" + group + "_section75_notes";
+  s75CatNotesLabels = filterVariablesByName(data, [ind, s75CatNotesLabelsName]);
+  furtherInfo = data[`${ind}_further_information`];
   if (isException) {
       const note = "<br><br> The NI value has been suppressed from the charts above as the population base for these calculated percentages is different";
       if (s75CatNotesLabels && s75CatNotesLabels.length > 0) {
@@ -2408,7 +2878,7 @@ let selections = window_url.slice(window_url.indexOf("?") + 1).split("&");
           furtherInfo += note;
       }
   }
-  let s75grps = returnAvailableS75ByLookup(data,ind,invertedLookupEqCode);
+  s75grps = ind ? returnAvailableS75ByLookup(data,ind,invertedLookupEqCode) : [];
 
   console.log('Year Labels:', yearLabels);
   console.log('N.I. Line Data:', niLineData);
@@ -2432,8 +2902,9 @@ let selections = window_url.slice(window_url.indexOf("?") + 1).split("&");
   console.log('Section 75 Available Groups:', s75grps);
   console.log('matchString', ind);
 
-  let chartInstance = null;
-  let lineChartInstance = null;
+  chartInstance = null;
+  lineChartInstance = null;
+  }
 
 function returnAvailableS75GroupsForAllMeasures(data, lookupTable) {
     if (typeof lookupTable !== 'object' || lookupTable === null) {
@@ -2582,8 +3053,17 @@ function cleanValue(v, ni) {
   Chart.register(ChartDataLabels);
 
   // determine maxValue of the current bar data
-  const maxValue = Math.max(...eqGrpCatBarData);
-  const maxAvgDiff = niAvgLine - maxValue;
+  let maxValue = 0;
+  let maxAvgDiff = 0;
+  let niValue = null;
+
+  if (niAvgLine !== null && niAvgLine !== undefined) {
+    maxValue = Math.max(...eqGrpCatBarData, 0);
+    maxAvgDiff = niAvgLine - maxValue;
+  } else {
+    maxValue = Math.max(...eqGrpCatBarData, 0);
+    maxAvgDiff = 0;
+  }
 
   // Function to calculate padding based on screen size
   function calculateBarPadding() {
@@ -2644,7 +3124,6 @@ function cleanValue(v, ni) {
   }
 
   console.log("max value:", maxValue);
-  console.log("average value:", niAvgLine);
   console.log("avg diff:", maxAvgDiff)
 
   // Initial padding - needs to be different when the average value is close or the same as the max value - set thresholds
@@ -2729,6 +3208,11 @@ function getBarWidth(ctx) {
   return Math.abs(end - start);
 }
 
+function formatPercent(num) {
+  if (num === null || num === undefined || isNaN(num)) return "N/A";
+  return Math.abs(Number(num)).toFixed(1);
+}
+
   // /////////////////////////////////////////////////////////////////////////////////////////////////////
   // Bar chart function
   function createBarChart(cat_labels, bar_data, ni_line) {
@@ -2756,27 +3240,25 @@ function getBarWidth(ctx) {
     let annotationsConfig = {};
     //const realBarValCount = bar_data.filter(value => value !== null).length; (MG) replaced with more robust check to ensure only valid numbers are counted, avoiding issues with non-numeric placeholders that may be present in the data
     const realBarValCount = bar_data.filter(v => typeof v === 'number' && !isNaN(v)).length;
+    const showNiAnnotation = ni_line !== null && Number(ni_line) !== 100;
 
-    if (ni_line !== 100){
+    if (showNiAnnotation){
       annotationsConfig = {
-  annotations: {
-    avg_line: {
-      type: 'line',
-      xMin: ni_line,
-      xMax: ni_line,
-      borderColor: '#3b80ae',
-      borderWidth: 5,
+        annotations: {
+          avg_line: {
+            type: 'line',
+            xMin: ni_line,
+            xMax: ni_line,
+            borderColor: '#3b80ae',
+            borderWidth: 5,
+            // ⬇️ Turn off clipping for this annotation
+            clip: false,
+            label: { display: false },
+          },
+        },
+      };
+    }
 
-      // ⬇️ Turn off clipping for this annotation
-      clip: false,
-
-      label: {
-      display: false},
-      clip: false
-    },
-  },
-};
-      }        
     if (realBarValCount >=1){
       chartInstance = new Chart(ctx_bar_line_chart, {
         type: 'bar',
@@ -2814,8 +3296,7 @@ function getBarWidth(ctx) {
     const THRESH_PX = 50;
     return width < THRESH_PX ? '#000' : '#fff';
   },
-
-  formatter: (value) => `${value}%`,
+  formatter: (value) => `${formatPercent(value)}%`,
   font: { size: 22 }
 },
 
@@ -2838,9 +3319,12 @@ function getBarWidth(ctx) {
               display: false
             },
                       niBelowAxisLabel: {
-            niValue: ni_line,
-            textLines: ["NI", `${ni_line}%`],            
-          },
+              niValue: ni_line,
+              textLines: showNiAnnotation ? [
+                "NI",
+                `${formatPercent(ni_line)}%`
+              ] : [],
+            },
 
             // suppress datalabels globally for this chart - turned on individually for each dataset as needed
             datalabels: {
@@ -3055,7 +3539,6 @@ function getBarWidth(ctx) {
   //   dataTable.classList.add('dest-table');
   //   tableBody.innerHTML = "";
 
-  //   // Ensure niAvgLine is treated as a single value (if it's not an array)
   //   const niValue = Array.isArray(niAvgLine) ? niAvgLine[0] : niAvgLine;
   //   const tableDataArray = [];
 
@@ -3198,7 +3681,11 @@ function getBarWidth(ctx) {
     tableBody.innerHTML = "";
     thead.innerHTML = "";
 
-    const niValue = Array.isArray(niAvgLine) ? niAvgLine[0] : niAvgLine;
+    let niValue = null;
+    if (niAvgLine !== null) {
+      niValue = Array.isArray(niAvgLine) ? niAvgLine[0] : niAvgLine;
+    }
+
     const tableDataArray = [];
 
     const allLciNull = eqGrpLciCatBarData.every(val => val === null);
@@ -3209,11 +3696,15 @@ function getBarWidth(ctx) {
 
     if (realTabValCount >= 1) {
         const headerRow = document.createElement("tr");
-        const headers = [eqGrpDisplayName, measureTitle];
+        const measureWithPercent = Array.isArray(measureTitle)
+            ? measureTitle.map(t => `${t} (%)`)
+            : `${measureTitle} (%)`;
+
+        const headers = [eqGrpDisplayName, measureWithPercent];
 
         if (!allLciNull) headers.push("LCI (%)");
         if (!allUciNull) headers.push("UCI (%)");
-        if (niValue !== 100) headers.push("NI Value (%)");
+        if (niValue !== null && niValue !== 100) headers.push("NI Value (%)");
 
         const measureText = Array.isArray(measureTitle) ? measureTitle[0] : measureTitle;
         const isLongMeasureHeader = measureText && measureText.length > 60;
@@ -3254,25 +3745,25 @@ function getBarWidth(ctx) {
             row.appendChild(ageCell);
 
             const povCell = document.createElement("td");
-            povCell.textContent = eqGrpCatBarData[i] !== null ? eqGrpCatBarData[i] : "N/A";
+            povCell.textContent = `${formatPercent(eqGrpCatBarData[i])}`;
             row.appendChild(povCell);
 
             if (!allLciNull) {
                 const lcipovCell = document.createElement("td");
-                lcipovCell.textContent = eqGrpLciCatBarData[i] !== null ? eqGrpLciCatBarData[i] : "N/A";
+                lcipovCell.textContent = formatPercent(eqGrpLciCatBarData[i]);
                 row.appendChild(lcipovCell);
             }
 
             if (!allUciNull) {
                 const ucipovCell = document.createElement("td");
-                ucipovCell.textContent = eqGrpUciCatBarData[i] !== null ? eqGrpUciCatBarData[i] : "N/A";
+                ucipovCell.textContent = formatPercent(eqGrpUciCatBarData[i]);
                 row.appendChild(ucipovCell);
             }
 
-            if (niValue !== 100) {
-                const niCell = document.createElement("td");
-                niCell.textContent = niValue;
-                row.appendChild(niCell);
+            if (niValue !== null && niValue !== 100) {
+              const niCell = document.createElement("td");
+              niCell.textContent = formatPercent(niValue);
+              row.appendChild(niCell);
             }
 
             tableBody.appendChild(row);
@@ -3329,9 +3820,14 @@ function getBarWidth(ctx) {
       let rawNiLineData = Array.isArray(niLineData) ? [...niLineData] : [];
       const rawYearLabels = Array.isArray(yearLabels) ? [...yearLabels] : [];
 
+      const table2 = document.getElementById("dataTable2");
+      if (!table2) {
+        console.warn('populateTable2: missing element #dataTable2');
+        return { tableData: [], summary: '' };
+      }
 
-      const tableBody2 = document.getElementById("dataTable2").getElementsByTagName("tbody")[0];
-      dataTable2.classList.add('dest-table');
+      const tableBody2 = table2.tBodies[0] || table2.createTBody();
+      table2.classList.add('dest-table');
       tableBody2.innerHTML = "";
 
     // --------------------------
@@ -3457,7 +3953,11 @@ function getBarWidth(ctx) {
     // 4. DETECT NI=100 EXCEPTION
     // --------------------------
 
-    let niAlways100 = tableDataArray2.every(r => Number(r.niAverage) === 100);
+    // robust numeric check for NI==100 (handles strings, nulls and floating errors)
+    let niAlways100 = tableDataArray2.length > 0 && tableDataArray2.every(r => {
+      const n = Number(r.niAverage);
+      return !Number.isNaN(n) && Math.abs(n - 100) < 1e-9;
+    });
 
 
 
@@ -3494,14 +3994,23 @@ function getBarWidth(ctx) {
       
       // Clear the existing header
       const ageGroupHeaders = document.getElementById("ageGroupHeaders");
+      if (!ageGroupHeaders) {
+        console.warn('populateTable2: missing element #ageGroupHeaders (likely on allmeasures page)');
+        return { tableData: tableDataArray2, summary: '' };
+      }
       ageGroupHeaders.innerHTML = ""; // Clear existing headers
 
       // Add each age group as a separate header in the table
       ageGroups.forEach(group => {
         const th = document.createElement("th");
-        th.textContent = group; // Set age group label as column header
-        ageGroupHeaders.appendChild(th);
-      });
+      if (group === "Year") {
+        th.textContent = group;
+      } else {
+        th.textContent = `${group} (%)`;
+      }
+
+      ageGroupHeaders.appendChild(th);
+    });  
 
 
 
@@ -3535,15 +4044,21 @@ function getBarWidth(ctx) {
             const row = document.createElement("tr");
 
             ageGroups.forEach(group => {
-                const ageCell = document.createElement("td");
-                ageCell.textContent = rawEqGrpCatLineData2[group][i] ?? "N/A";
+                const ageCell = document.createElement("td");                
+            if (group === "Year") {
+              ageCell.textContent = rawEqGrpCatLineData2[group][i];
+            } else {
+              ageCell.textContent = formatPercent(
+                rawEqGrpCatLineData2[group][i]
+              );
+            };
                 row.appendChild(ageCell);
             });
 
             tableBody2.appendChild(row);
         }
     } else {
-        document.getElementById('dataTable2').innerHTML =
+        table2.innerHTML =
             '<center style="font-weight: bold; font-size: 18pt;">Current year data is not available for this measure</center>';
     }
 
@@ -3655,29 +4170,44 @@ function generateSummaryText(tableData, niAverage, measureTitle, eqGrpDisplayNam
 
     let categoriesWithDiff = [];
 
+    // Determine whether NI is a usable numeric value
+    const niNumeric = (niAverage !== null && niAverage !== undefined && !Number.isNaN(Number(niAverage)))
+      ? Number(niAverage)
+      : null;
+
     // Calculate differences and store categories with values
     tableData.forEach(row => {
-        let category = row.category;
-        let percentage = parseFloat(row.percentage);
+      const category = row.category;
+      const percentageRaw = row.percentage;
+      const percentageNum = Number(percentageRaw);
 
-        if (isNaN(percentage)) {
-            categoriesWithDiff.push({
-                category: category,
-                isValid: false
-            });
-            return;
-        }
+      // Treat missing/invalid percentages as invalid
+      if (percentageRaw === null || percentageRaw === undefined || Number.isNaN(percentageNum)) {
+        categoriesWithDiff.push({ category, isValid: false });
+        return;
+      }
 
-        let diff = percentage - niAverage;
-        let direction = diff > 0 ? "higher" : diff < 0 ? "lower" : "same";
+      // If NI is numeric, compute diffs; otherwise just record the percentage
+      if (niNumeric !== null) {
+        const diff = percentageNum - niNumeric;
+        const direction = diff > 0 ? "higher" : diff < 0 ? "lower" : "same";
 
         categoriesWithDiff.push({
-            category: category,
-            percentage: formatLikeInput(percentage), // Format percentage to 1 decimal place where appropriate (MG)
-            difference: formatDifference(Math.abs(diff)), // Format difference to 1 decimal place where appropriate (MG)
-            direction: direction,
-            isValid: true
+          category,
+          percentage: formatLikeInput(percentageNum),
+          difference: formatDifference(Math.abs(diff)),
+          direction,
+          isValid: true
         });
+      } else {
+        categoriesWithDiff.push({
+          category,
+          percentage: formatLikeInput(percentageNum),
+          difference: null,
+          direction: null,
+          isValid: true
+        });
+      }
     });
 
     // Separate valid and invalid categories
@@ -3701,33 +4231,42 @@ function generateSummaryText(tableData, niAverage, measureTitle, eqGrpDisplayNam
 
     let summaryText = {};
 
-    if (niAverage !== 100) {
+    // If NI is not available, list percentages without comparisons
+    if (niNumeric === null) {
+      const title = measureTitle?.[0] ?? "";
+      summaryText = `${title}${title.includes("Census") ? "" : " " + latestYear}<br>`;
+      summaryText += `This measure records the <span>${prepareMeasureText(howMeasure)}</span><br>`;
+      summaryText += `The NI value is not available. The distribution by ${eqGrpDisplayName} is:<br>`;
 
-        const title = measureTitle?.[0] ?? "";
-        summaryText = `${title}${title.includes("Census") ? "" : " " + latestYear}<br>`;
+      validCategories.forEach(entry => {
+        summaryText += `${entry.category}: ${formatPercent(entry.percentage)}%<br>`;
+      });
+    } else if (niAverage !== 100) {
+      const title = measureTitle?.[0] ?? "";
+      summaryText = `${title}${title.includes("Census") ? "" : " " + latestYear}<br>`;
 
-        summaryText += `This measure records the <span>${prepareMeasureText(howMeasure)}</span> The NI value for ${measureTitle} is ${formatLikeInput(niAverage)}%.<br>`;
-        summaryText += `Looking at differences by ${eqGrpDisplayName} compared to the NI value:<br>`;
+      summaryText += `This measure records the <span>${prepareMeasureText(howMeasure)}</span> The NI value for ${measureTitle} is ${formatPercent(niNumeric)}%.<br>`;
+      summaryText += `Looking at differences by ${eqGrpDisplayName} compared to the NI value:<br>`;
 
-        // Output every valid category in the original eqGrpCatLabels order
-        validCategories.forEach(entry => {
-            let pointLabel = entry.difference === "1" ? "percentage point" : "percentage points";
-            if (entry.direction === "same") {
-                summaryText += `${entry.category}: ${entry.percentage}% (the same as the NI value)<br>`;
-            } else {
-                let formattedText = `${entry.category}: ${entry.percentage}% (${entry.difference} ${pointLabel} ${entry.direction})<br>`;
-                summaryText += formattedText;
-            }
-        });
+      // Output every valid category in the original eqGrpCatLabels order
+      validCategories.forEach(entry => {
+        let pointLabel = entry.difference === "1" ? "percentage point" : "percentage points";
+        if (entry.direction === "same") {
+          summaryText += `${entry.category}: ${formatPercent(entry.percentage)}% (the same as the NI value)<br>`;
+        } else {
+          let formattedText = `${entry.category}: ${formatPercent(entry.percentage)}% (${entry.difference} ${pointLabel} ${entry.direction})<br>`;
+          summaryText += formattedText;
+        }
+      });
     } else {
-        summaryText = `${measureTitle} ${latestYear}<br>`;
-        summaryText += `The ${toLowercase(measureTitle)} is broken down by ${eqGrpDisplayName} as follows:<br>`;
+      summaryText = `${measureTitle} ${latestYear}<br>`;
+      summaryText += `The ${toLowercase(measureTitle)} is broken down by ${eqGrpDisplayName} as follows:<br>`;
 
-        // Output categories in original order; bold the highest/lowest among 'lower' direction items
-        validCategories.forEach(entry => {
-            let formattedText = `${entry.category}: ${entry.percentage}%<br>`;
-            summaryText += formattedText;
-        });
+      // Output categories in original order; bold the highest/lowest among 'lower' direction items
+      validCategories.forEach(entry => {
+        let formattedText = `${entry.category}: ${formatPercent(entry.percentage)}%<br>`;
+        summaryText += formattedText;
+      });
     }
 
     // Add invalid category summary text
@@ -3755,7 +4294,11 @@ function generateSummaryText2(tableData, niAverage, measureTitle, ageGroups, how
     }
 
     // Detect NI=100 special-case (MG) - if all rows have niAverage of 100, we can skip the difference calculations and just report the group values and trends
-    let niAlways100 = tableData.every(r => Number(r.niAverage) === 100);
+    // robust numeric check for NI==100 (handles strings, nulls and floating errors)
+    let niAlways100 = tableData.length > 0 && tableData.every(r => {
+      const n = Number(r.niAverage);
+      return !Number.isNaN(n) && Math.abs(n - 100) < 1e-9;
+    });
 
     // ✅ NEW: also force NI=100 mode for exception keys AND matching S75
     let isException = false;
@@ -3792,7 +4335,7 @@ function generateSummaryText2(tableData, niAverage, measureTitle, ageGroups, how
             if (n === 0) return "the same as the NI value";
             const absVal = Math.abs(n);
             const label = absVal === 1 ? "percentage point" : "percentage points";
-            return n > 0 ? `${absVal} ${label} above` : `${absVal} ${label} below`;
+            return n > 0 ? `${formatPercent(absVal)} ${label} above` : `${formatPercent(absVal)} ${label} below`;
     }
 
 
@@ -3953,11 +4496,11 @@ if (niAlways100) {
         const decEntry = [...withChange].sort((a, b) => a.change - b.change)[0]; // greatest decrease
 
         if (incEntry && incEntry.change > 0) {
-            summaryText += `${incEntry.group}: This group showed the highest increase from ${incEntry.firstVal}% in ${incEntry.firstYear} to ${incEntry.lastVal}% in ${incEntry.lastYear}.<br>`;
+            summaryText += `${incEntry.group}: This group showed the highest increase from ${formatPercent(incEntry.firstVal)}% in ${incEntry.firstYear} to ${formatPercent(incEntry.lastVal)}% in ${incEntry.lastYear}.<br>`;
         }
 
         if (decEntry && decEntry.change < 0) {
-            summaryText += `${decEntry.group}: This group showed the greatest decrease from ${decEntry.firstVal}% in ${decEntry.firstYear} to ${decEntry.lastVal}% in ${decEntry.lastYear}.<br>`;
+            summaryText += `${decEntry.group}: This group showed the greatest decrease from ${formatPercent(decEntry.firstVal)}% in ${decEntry.firstYear} to $${formatPercent(decEntry.lastVal)}% in ${decEntry.lastYear}.<br>`;
         }
 
         return summaryText;
@@ -4036,23 +4579,19 @@ if (niAlways100) {
     //       STANDARD CASE (relative to NI value, unchanged)
     // =========================================================
     summaryText += `Looking at trends by ${eqGrpDisplayName} compared to the NI value:<br>`;
+    
+    summaryText += `${biggestIncrease[0]}: This group showed the highest increase relative to the NI value from ${describeDiff(biggestIncrease[1].firstDiff)} in ${biggestIncrease[1].firstYearLabel} to ${describeDiff(biggestIncrease[1].lastDiff)} in ${biggestIncrease[1].lastYearLabel}.<br>`;
 
-    summaryText += `${biggestIncrease[0]}: This group showed the highest increase relative to the NI value from ${fmt(biggestIncrease[1].firstDiff)} percentage points ${
-        biggestIncrease[1].firstDiff >= 0 ? "above" : "below"
-    } the NI value in ${biggestIncrease[1].firstYearLabel} to ${fmt(biggestIncrease[1].lastDiff)} percentage points ${
-        biggestIncrease[1].lastDiff >= 0 ? "above" : "below"
-    } in ${biggestIncrease[1].lastYearLabel}.<br>`;
-
-    summaryText += `${biggestDecrease[0]}: This group showed the greatest decrease relative to the NI value from ${fmt(biggestDecrease[1].firstDiff)} percentage points ${
-        biggestDecrease[1].firstDiff >= 0 ? "above" : "below"
-    } the NI value in ${biggestDecrease[1].firstYearLabel} to ${fmt(biggestDecrease[1].lastDiff)} percentage points ${
-        biggestDecrease[1].lastDiff >= 0 ? "above" : "below"
-    } in ${biggestDecrease[1].lastYearLabel}.<br>`;
+    summaryText += `${biggestDecrease[0]}: This group showed the greatest decrease relative to the NI value from ${describeDiff(biggestDecrease[1].firstDiff)} in ${biggestDecrease[1].firstYearLabel} to ${describeDiff(biggestDecrease[1].lastDiff)} in ${biggestDecrease[1].lastYearLabel}.<br>`;
 
     return summaryText;
   }  
 }
   
+function describeDiff(diff) {
+    if (diff === 0) return "the same as the NI value";
+    return `${formatPercent(diff)} percentage points ${diff >= 0 ? "above" : "below"}`;
+}
 
 // ************************************************************************************************************************
 // ## MAIN FINISHES HERE
@@ -4402,7 +4941,6 @@ const downloadBtn = document.getElementById('downloadButton');
 const copyBtn     = document.querySelector('.copy-button');
 
 if (downloadBtn) downloadBtn.style.display = 'inline-block';
-if (copyBtn)     copyBtn.style.display = 'none';
 if (copyBtn2)    copyBtn2.style.display = 'none';
 
 tableBtn.addEventListener('click', () => {
@@ -4418,9 +4956,8 @@ chartBtn.addEventListener('click', () => {
     ?.addEventListener('click', () => showView('chartView'));
   document.getElementById('tableBtn')
     ?.addEventListener('click', () => showView('tableView'));
- // click event listeners for view chart and view table buttons
-  document.getElementById('chartBtn').addEventListener('click', () => showView('chartView'));
-  document.getElementById('tableBtn').addEventListener('click', () => showView('tableView'));
+  document.getElementById('summarybtn')
+    ?.addEventListener('click', () => showView('summaryView'));
 
   function showsView(viewId) {
     const chartView   = document.getElementById('chartView');
@@ -4438,7 +4975,6 @@ chartBtn.addEventListener('click', () => {
 
     // Toggle utility buttons (inline styles per your approach)
     if (downloadBtn) downloadBtn.style.display = isChart ? 'inline-block' : 'none';
-    if (copyBtn)     copyBtn.style.display     = isChart ? 'none'        : 'inline-block';
   }
 
  // --- Initial state on load ---
@@ -4469,8 +5005,10 @@ chartBtn.addEventListener('click', () => {
   function showView(viewId) {
   const tableView = document.getElementById("tableView");
   const chartView = document.getElementById("chartView");
-  const chartButton = document.getElementById('chartBtn');
-  const tableButton = document.getElementById('tableBtn');
+    const summaryView = document.getElementById("summaryView");
+    const chartButton = document.getElementById('chartBtn');
+    const tableButton = document.getElementById('tableBtn');
+    const summaryButton = document.getElementById('summarybtn');
 
   const tableView2 = document.getElementById("tableView2");
   const chartView2 = document.getElementById("chartContainer");
@@ -4479,9 +5017,9 @@ chartBtn.addEventListener('click', () => {
   const legend = document.querySelector('.chart-legend');
   const tableButton2 = document.getElementById('line_tableBtn');
 
-  if (viewId === 'tableView' || viewId === 'chartView') {
-    if (!tableView || !chartView || !chartButton || !tableButton) {
-      console.warn('showView: required top-section DOM elements are missing', { viewId, tableView, chartView, chartButton, tableButton });
+  if (viewId === 'tableView' || viewId === 'chartView' || viewId === 'summaryView') {
+    if (!tableView || !chartView || !summaryView || !chartButton || !tableButton || !summaryButton) {
+      console.warn('showView: required top-section DOM elements are missing', { viewId, tableView, chartView, summaryView, chartButton, tableButton, summaryButton });
     }
   }
 
@@ -4491,20 +5029,11 @@ chartBtn.addEventListener('click', () => {
     }
   }
 
-  // Handle the first section: Table/Chart Toggle
+  // Handle the first section: Chart/Table/Summary toggle
   if (viewId === 'tableView') {
     if (tableView) tableView.style.display = "block";
     if (chartView) chartView.style.display = "none";
-
-    // Toggle active/inactive styling for both buttons
-    if (chartButton) {
-      chartButton.classList.add('inactive');
-      chartButton.classList.remove('selected');
-    }
-    if (tableButton) {
-      tableButton.classList.remove('inactive');
-      tableButton.classList.add('selected');
-    }
+    if (summaryView) summaryView.style.display = "none";
 
     // Only destroy the bar chart when it's in the 'chartView'
     if (chartInstance && chartView?.style?.display === "block") {
@@ -4512,31 +5041,34 @@ chartBtn.addEventListener('click', () => {
       chartInstance = null;
     }
   } else if (viewId === 'chartView') {
-    tableView.style.display = "none";
-    chartView.style.display = "block";
-
-    // Toggle active/inactive styling for both buttons
-    if (chartButton) {
-      chartButton.classList.remove('inactive');
-      chartButton.classList.add('selected');
-    }
-    if (tableButton) {
-      tableButton.classList.add('inactive');
-      tableButton.classList.remove('selected');
-    }
+    if (tableView) tableView.style.display = "none";
+    if (chartView) chartView.style.display = "block";
+    if (summaryView) summaryView.style.display = "none";
 
     if (!chartInstance) {
       createBarChart(eqGrpCatLabels, eqGrpCatBarData, niAvgLine);
     }
+  } else if (viewId === 'summaryView') {
+    if (tableView) tableView.style.display = "none";
+    if (chartView) chartView.style.display = "none";
+    if (summaryView) summaryView.style.display = "block";
   }
 
-  // Keep first-section utility buttons synced with first-section selected view only
-  if (viewId === 'tableView' || viewId === 'chartView') {
-    const downloadBtn = document.getElementById('downloadButton');
-    const copyBtn = document.querySelector('.copy-button');
-    if (downloadBtn) downloadBtn.style.display = viewId === 'chartView' ? 'inline-block' : 'none';
-    if (copyBtn)     copyBtn.style.display     = viewId === 'chartView' ? 'none' : 'inline-block';
+  if (viewId === 'tableView' || viewId === 'chartView' || viewId === 'summaryView') {
+    const selectedButton = {
+      tableView: tableButton,
+      chartView: chartButton,
+      summaryView: summaryButton
+    }[viewId];
+
+    [chartButton, tableButton, summaryButton].forEach(button => {
+      const isSelected = button === selectedButton;
+      button?.classList.toggle('active', isSelected);
+      button?.setAttribute('aria-selected', String(isSelected));
+    });
   }
+
+ 
 
   // Handle the second section: Line Chart/Table Toggle
   if (viewId === 'tableView2') {
@@ -4558,8 +5090,8 @@ chartBtn.addEventListener('click', () => {
       lineChartInstance = null;
     }
   } else if (viewId === 'chartContainer') {
-    tableView2.style.display = "none";
-    chartView2.style.display = "grid";
+    if (tableView2) tableView2.style.display = "none";
+    if (chartView2) chartView2.style.display = "grid";
     if (chartButton2) {
       chartButton2.classList.remove('inactive');
       chartButton2.classList.add('selected');
@@ -4568,7 +5100,7 @@ chartBtn.addEventListener('click', () => {
       tableButton2.classList.add('inactive');
       tableButton2.classList.remove('selected');
     }
-    if (nonNull !== 1) {
+    if (legend && nonNull !== 1) {
       legend.style.display = 'block';
     }
     // Only destroy the line chart when necessary
@@ -4611,9 +5143,12 @@ chartBtn.addEventListener('click', () => {
   // Function to populate the table and create charts
   window.onload = function() {
     populateTable();
-    populateTable2();
-    showView('chartView');
-    showView('chartContainer');
+    // Skip populateTable2() on the allmeasures page
+    if (!urlParams.has('allmeasures')) {
+      populateTable2();
+      showView('chartView');
+      showView('chartContainer');
+    }
   };
 
   // funcitonality for click button copying of descriptive text
@@ -4758,8 +5293,11 @@ chartBtn.addEventListener('click', () => {
     // Detect if NI series is all 100 (raw NI data passed in secondSeriesValues)
     let niAlways100 = false;
 
-    if (Array.isArray(secondSeriesValues)) {
-        niAlways100 = secondSeriesValues.every(v => Number(v) === 100);
+    if (Array.isArray(secondSeriesValues) && secondSeriesValues.length > 0) {
+      niAlways100 = secondSeriesValues.every(v => {
+        const n = Number(v);
+        return !Number.isNaN(n) && Math.abs(n - 100) < 1e-9;
+      });
     }
 
     // Detect configured exception (s75, key) from global state
@@ -4949,6 +5487,20 @@ chartBtn.addEventListener('click', () => {
                     plugins: {
                       legend: { display: false },
                       datalabels: { display: false },
+
+                      tooltip: {
+                        callbacks: {
+                          label: function (context) {
+                            const label = context.dataset.label || "";
+                            const value = context.raw;
+
+                            // Line-chart data is always percentages (never Year),
+                            // so we can safely format here.
+                            return `${label}: ${formatPercent(value)}%`;
+                          }
+                        }
+                      },
+
                       title: {
                         display: true,
                         text: categoryLabel,
