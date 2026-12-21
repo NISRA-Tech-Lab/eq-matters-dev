@@ -1133,6 +1133,7 @@ const measureLookupPromise = fetch('./measure_group_lookup.json').then(response 
   }
   return response.json();
 });
+window.measureLookupPromise = measureLookupPromise;
 
 document.addEventListener('DOMContentLoaded', function () {
   
@@ -1273,6 +1274,7 @@ const selectedGroup = window_url.slice(window_url.indexOf("home=") + 5);
 
 measureLookupPromise
   .then(measure_lookup => {
+    window.measureLookupData = measure_lookup;
     // Enrich the array
     dataArray = measure_lookup.map(entry => ({
       ...entry,
@@ -1803,8 +1805,8 @@ document.addEventListener('click', function (e) {
     dataArray.forEach(item => {      
       if (item.Nested === 'TRUE') {
 
-    const theme = item["Associated Theme"] ?? "Other";
-    const subTheme = item["SubTheme"] ?? "Other";
+    const theme = item["Associated.Theme"] ?? "Other";
+    const subTheme = item["SubThemeGroup"] ?? item["SubTheme"] ?? "Other";
 
     if (!nestedGroups[theme]) {
           nestedGroups[theme] = {};
@@ -2160,7 +2162,8 @@ function formatListWithAnd(items, useOxfordComma = false) {
 function updateMeasuresHeaderForFilters(
   selectedDepts,
   allDepts,
-  selectedIndicators = []
+  selectedIndicators = [],
+  selectedMeasures = []
 ) {
   const headerEl = document.getElementById('measures-header-all-meas');
   if (!headerEl) return;
@@ -2168,14 +2171,15 @@ function updateMeasuresHeaderForFilters(
   const selected = (selectedDepts || []).filter(Boolean);
   const all = (allDepts || []).filter(Boolean);
   const indicators = (selectedIndicators || []).filter(Boolean);
+  const measures = (selectedMeasures || []).filter(Boolean);
 
   const noneSelected = selected.length === 0;
   const allSelected = all.length > 0 && selected.length === all.length;
 
-  if (noneSelected && indicators.length === 0) {
+  if (noneSelected && indicators.length === 0 && measures.length === 0) {
     headerEl.textContent = 'No filters applied - showing all measures';
     return;
-  } else if (allSelected && indicators.length === 0) {
+  } else if (allSelected && indicators.length === 0 && measures.length === 0) {
     headerEl.textContent = 'All Departments selected - showing all measures';
     return;
   }
@@ -2186,6 +2190,12 @@ function updateMeasuresHeaderForFilters(
   }
   if (indicators.length > 0) {
     filters.push(`indicators ${formatListWithAnd(indicators)}`);
+  }
+  if (measures.length > 0) {
+    const measureTitles = measures.map(measure =>
+      lookupTableMeasureTitle[measure]?.[0] || measure
+    );
+    filters.push(`measures ${formatListWithAnd(measureTitles)}`);
   }
   headerEl.textContent = `Measures available for ${filters.join(' and ')}`;
 }
@@ -2289,10 +2299,7 @@ measureLookupPromise.then(measure_lookup => {
   )].filter(code => measureTitlesByCode.has(code));
   let measureMultiselectInitialized = false;
   const updateMeasureOptions = (departments, selectedMeasures = []) => {
-    const availableMeasures = sortedMeasureKeys.filter(code => {
-      const department = enrichedLookups[code]?.department?.trim();
-      return departments.length === 0 || departments.includes(department);
-    });
+    const availableMeasures = sortedMeasureKeys;
     const validMeasures = selectedMeasures.filter(code => availableMeasures.includes(code));
 
     $measureSelect.empty();
@@ -2334,7 +2341,8 @@ measureLookupPromise.then(measure_lookup => {
     updateMeasuresHeaderForFilters(
       departments,
       uniqueDepartments,
-      indicators
+      indicators,
+      measures
     );
     renderTable(departments, indicators, measures);
   };
@@ -2353,7 +2361,7 @@ measureLookupPromise.then(measure_lookup => {
       const currentIndicators = $('#indicatorSelect').val() || [];
       const currentMeasures = $('#measureSelect').val() || [];
       const selectedIndicators = updateIndicatorOptions(selected, currentIndicators);
-      const measures = updateMeasureOptions(selected, currentMeasures);
+      const measures = currentMeasures;
       updateFilterUrl(selected, selectedIndicators, measures);
       renderFilteredTable(selected, selectedIndicators, measures);
     }
@@ -2451,12 +2459,20 @@ measureLookupPromise.then(measure_lookup => {
         selectedDepartmentsArray.includes(department);
 
       const includeIndicatorOrMeasure =
-        (selectedIndicatorsArray.length === 0 &&
-          selectedMeasuresArray.length === 0) ||
         selectedIndicatorsArray.includes(indicatorByMeasure.get(measureKey)) ||
         selectedMeasuresArray.includes(measureKey);
 
-      if (!includeDepartment || !includeIndicatorOrMeasure) continue;
+      const hasDepartmentFilter = selectedDepartmentsArray.length > 0;
+      const hasSecondaryFilter =
+        selectedIndicatorsArray.length > 0 ||
+        selectedMeasuresArray.length > 0;
+
+      const includeRow =
+        (!hasDepartmentFilter && !hasSecondaryFilter) ||
+        (hasDepartmentFilter && includeDepartment) ||
+        (hasSecondaryFilter && includeIndicatorOrMeasure);
+
+      if (!includeRow) continue;
 
       const row = document.createElement('tr');
 
@@ -2509,7 +2525,8 @@ measureLookupPromise.then(measure_lookup => {
   updateMeasuresHeaderForFilters(
     selectedDepartmentsFromUrl,
     uniqueDepartments,
-    initialIndicators
+    initialIndicators,
+    initialMeasures
   );
   renderTable(selectedDepartmentsFromUrl, initialIndicators, initialMeasures);
 }).catch(error => console.error('Error initializing all measures table:', error));
@@ -3210,7 +3227,49 @@ function getBarWidth(ctx) {
 
 function formatPercent(num) {
   if (num === null || num === undefined || isNaN(num)) return "N/A";
-  return Math.abs(Number(num)).toFixed(1);
+  const decimalPlaces = getMeasureDataType() === "pounds" ? 2 : 1;
+  return Math.abs(Number(num)).toFixed(decimalPlaces);
+}
+
+function getMeasureDataType() {
+  const activeKey = ind || measureKey;
+  const lookupEntry = window.measureLookupData?.find(entry => entry.Code === activeKey);
+  const dataType = lookupEntry?.["Data Type"];
+  const normalizedType = typeof dataType === "string" ? dataType.toLowerCase() : "";
+
+  if (normalizedType === "score") return "score";
+  if (normalizedType === "rate") return "rate";
+  if (normalizedType.includes("pound") || normalizedType.includes("sterling") || normalizedType.includes("currency")) {
+    return "pounds";
+  }
+  return "percentage";
+}
+
+function getRateDenominator(howMeasure) {
+  const measureText = Array.isArray(howMeasure) ? howMeasure.join(" ") : String(howMeasure ?? "");
+  const match = measureText.match(/\bper\s+([\d][\d,.]*)\b/i);
+  return match?.[1] ?? null;
+}
+
+function getMeasureUnitSuffix(howMeasure) {
+  const dataType = getMeasureDataType();
+  if (dataType === "pounds") return " (£)";
+  if (dataType === "score") return "";
+  if (dataType === "rate") {
+    const denominator = getRateDenominator(howMeasure);
+    return denominator ? ` (per ${denominator})` : "";
+  }
+  return " (%)";
+}
+
+function formatMeasureValue(value) {
+  const formattedValue = formatPercent(value);
+  const dataType = getMeasureDataType();
+
+  if (dataType === "pounds") return `£${formattedValue}`;
+  if (dataType === "score") return formattedValue;
+  if (dataType === "rate") return formattedValue;
+  return `${formattedValue}%`;
 }
 
   // /////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -3296,7 +3355,7 @@ function formatPercent(num) {
     const THRESH_PX = 50;
     return width < THRESH_PX ? '#000' : '#fff';
   },
-  formatter: (value) => `${formatPercent(value)}%`,
+  formatter: (value) => formatMeasureValue(value),
   font: { size: 22 }
 },
 
@@ -3322,7 +3381,7 @@ function formatPercent(num) {
               niValue: ni_line,
               textLines: showNiAnnotation ? [
                 "NI",
-                `${formatPercent(ni_line)}%`
+                formatMeasureValue(ni_line)
               ] : [],
             },
 
@@ -3434,7 +3493,7 @@ function formatPercent(num) {
 
   const measure_title_table = document.querySelectorAll('.measure_title_table');
   for (let i = 0; i < measure_title_table.length; i++) {
-    measure_title_table[i].innerHTML = measureTitle + " (%)";
+    measure_title_table[i].innerHTML = measureTitle + getMeasureUnitSuffix(how_measure);
   }
 
   const measures_in_group = document.querySelectorAll('.measures_in_group');
@@ -3697,14 +3756,14 @@ function formatPercent(num) {
     if (realTabValCount >= 1) {
         const headerRow = document.createElement("tr");
         const measureWithPercent = Array.isArray(measureTitle)
-            ? measureTitle.map(t => `${t} (%)`)
-            : `${measureTitle} (%)`;
+            ? measureTitle.map(t => `${t}${getMeasureUnitSuffix(how_measure)}`)
+            : `${measureTitle}${getMeasureUnitSuffix(how_measure)}`;
 
         const headers = [eqGrpDisplayName, measureWithPercent];
 
-        if (!allLciNull) headers.push("LCI (%)");
-        if (!allUciNull) headers.push("UCI (%)");
-        if (niValue !== null && niValue !== 100) headers.push("NI Value (%)");
+        if (!allLciNull) headers.push(`LCI${getMeasureUnitSuffix(how_measure)}`);
+        if (!allUciNull) headers.push(`UCI${getMeasureUnitSuffix(how_measure)}`);
+        if (niValue !== null && niValue !== 100) headers.push(`NI Value${getMeasureUnitSuffix(how_measure)}`);
 
         const measureText = Array.isArray(measureTitle) ? measureTitle[0] : measureTitle;
         const isLongMeasureHeader = measureText && measureText.length > 60;
@@ -3745,24 +3804,24 @@ function formatPercent(num) {
             row.appendChild(ageCell);
 
             const povCell = document.createElement("td");
-            povCell.textContent = `${formatPercent(eqGrpCatBarData[i])}`;
+            povCell.textContent = formatMeasureValue(eqGrpCatBarData[i]);
             row.appendChild(povCell);
 
             if (!allLciNull) {
                 const lcipovCell = document.createElement("td");
-                lcipovCell.textContent = formatPercent(eqGrpLciCatBarData[i]);
+                lcipovCell.textContent = formatMeasureValue(eqGrpLciCatBarData[i]);
                 row.appendChild(lcipovCell);
             }
 
             if (!allUciNull) {
                 const ucipovCell = document.createElement("td");
-                ucipovCell.textContent = formatPercent(eqGrpUciCatBarData[i]);
+                ucipovCell.textContent = formatMeasureValue(eqGrpUciCatBarData[i]);
                 row.appendChild(ucipovCell);
             }
 
             if (niValue !== null && niValue !== 100) {
               const niCell = document.createElement("td");
-              niCell.textContent = formatPercent(niValue);
+              niCell.textContent = formatMeasureValue(niValue);
               row.appendChild(niCell);
             }
 
@@ -4006,7 +4065,7 @@ function formatPercent(num) {
       if (group === "Year") {
         th.textContent = group;
       } else {
-        th.textContent = `${group} (%)`;
+        th.textContent = `${group}${getMeasureUnitSuffix(how_measure)}`;
       }
 
       ageGroupHeaders.appendChild(th);
@@ -4048,7 +4107,7 @@ function formatPercent(num) {
             if (group === "Year") {
               ageCell.textContent = rawEqGrpCatLineData2[group][i];
             } else {
-              ageCell.textContent = formatPercent(
+              ageCell.textContent = formatMeasureValue(
                 rawEqGrpCatLineData2[group][i]
               );
             };
@@ -4239,22 +4298,24 @@ function generateSummaryText(tableData, niAverage, measureTitle, eqGrpDisplayNam
       summaryText += `The NI value is not available. The distribution by ${eqGrpDisplayName} is:<br>`;
 
       validCategories.forEach(entry => {
-        summaryText += `${entry.category}: ${formatPercent(entry.percentage)}%<br>`;
+        summaryText += `${entry.category}: ${formatMeasureValue(entry.percentage)}<br>`;
       });
     } else if (niAverage !== 100) {
       const title = measureTitle?.[0] ?? "";
       summaryText = `${title}${title.includes("Census") ? "" : " " + latestYear}<br>`;
 
-      summaryText += `This measure records the <span>${prepareMeasureText(howMeasure)}</span> The NI value for ${measureTitle} is ${formatPercent(niNumeric)}%.<br>`;
+      summaryText += `This measure records the <span>${prepareMeasureText(howMeasure)}</span> The NI value for ${measureTitle} is ${formatMeasureValue(niNumeric)}.<br>`;
       summaryText += `Looking at differences by ${eqGrpDisplayName} compared to the NI value:<br>`;
 
       // Output every valid category in the original eqGrpCatLabels order
       validCategories.forEach(entry => {
-        let pointLabel = entry.difference === "1" ? "percentage point" : "percentage points";
+        const differenceUnit = getMeasureDataType() === "percentage"
+          ? (entry.difference === "1" ? "percentage point" : "percentage points")
+          : "points";
         if (entry.direction === "same") {
-          summaryText += `${entry.category}: ${formatPercent(entry.percentage)}% (the same as the NI value)<br>`;
+          summaryText += `${entry.category}: ${formatMeasureValue(entry.percentage)} (the same as the NI value)<br>`;
         } else {
-          let formattedText = `${entry.category}: ${formatPercent(entry.percentage)}% (${entry.difference} ${pointLabel} ${entry.direction})<br>`;
+          let formattedText = `${entry.category}: ${formatMeasureValue(entry.percentage)} (${entry.difference} ${differenceUnit} ${entry.direction})<br>`;
           summaryText += formattedText;
         }
       });
@@ -4264,7 +4325,7 @@ function generateSummaryText(tableData, niAverage, measureTitle, eqGrpDisplayNam
 
       // Output categories in original order; bold the highest/lowest among 'lower' direction items
       validCategories.forEach(entry => {
-        let formattedText = `${entry.category}: ${formatPercent(entry.percentage)}%<br>`;
+        let formattedText = `${entry.category}: ${formatMeasureValue(entry.percentage)}<br>`;
         summaryText += formattedText;
       });
     }
@@ -4334,7 +4395,9 @@ function generateSummaryText2(tableData, niAverage, measureTitle, ageGroups, how
     function diffText(n) {
             if (n === 0) return "the same as the NI value";
             const absVal = Math.abs(n);
-            const label = absVal === 1 ? "percentage point" : "percentage points";
+            const label = getMeasureDataType() === "percentage"
+              ? (absVal === 1 ? "percentage point" : "percentage points")
+              : "points";
             return n > 0 ? `${formatPercent(absVal)} ${label} above` : `${formatPercent(absVal)} ${label} below`;
     }
 
@@ -4590,7 +4653,8 @@ if (niAlways100) {
   
 function describeDiff(diff) {
     if (diff === 0) return "the same as the NI value";
-    return `${formatPercent(diff)} percentage points ${diff >= 0 ? "above" : "below"}`;
+    const unit = getMeasureDataType() === "percentage" ? "percentage points" : "points";
+    return `${formatPercent(diff)} ${unit} ${diff >= 0 ? "above" : "below"}`;
 }
 
 // ************************************************************************************************************************
@@ -5141,7 +5205,10 @@ chartBtn.addEventListener('click', () => {
 }
   
   // Function to populate the table and create charts
-  window.onload = function() {
+  window.onload = async function() {
+    await window.measureLookupPromise.catch(error =>
+      console.error('Could not load measure data types:', error)
+    );
     populateTable();
     // Skip populateTable2() on the allmeasures page
     if (!urlParams.has('allmeasures')) {
@@ -5366,11 +5433,11 @@ chartBtn.addEventListener('click', () => {
           <div style="display:flex; gap:20px; justify-content:center; align-items:center; margin-bottom:20px;">
             <div style="display:flex; align-items:center; gap:5px;">
               <span style="width:20px; height:4px; background-color:#00205b; display:inline-block;"></span>
-              <span>Group Value (%)</span>
+              <span>Group Value${getMeasureUnitSuffix(how_measure)}</span>
             </div>
             <div style="display:flex; align-items:center; gap:5px;">
               <span style="width:20px; height:4px; background-color:#3b80ae; display:inline-block; border-bottom:2px dashed #3b80ae;"></span>
-              <span>NI Value (%)</span>
+              <span>NI Value${getMeasureUnitSuffix(how_measure)}</span>
             </div>
           </div>
         `;
@@ -5496,7 +5563,7 @@ chartBtn.addEventListener('click', () => {
 
                             // Line-chart data is always percentages (never Year),
                             // so we can safely format here.
-                            return `${label}: ${formatPercent(value)}%`;
+                            return `${label}: ${formatMeasureValue(value)}`;
                           }
                         }
                       },
