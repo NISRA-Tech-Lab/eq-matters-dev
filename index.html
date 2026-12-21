@@ -635,6 +635,10 @@ dropdown.addEventListener("click", () => {
   let lookupTableDisplayGrp = data.lookup_table_display_grp;
   let lookupTableMeasureTitle = data.lookup_table_measure_title;
   let lookupTableDatasetLong = data.lookup_table_dataset_long;
+
+  // Gender is currently hidden from the equality-group navigation and All Measures table.
+  delete lookupTableEqCode.Gender;
+  delete lookupTableDisplayGrp.Gender;
   
   const sortedMeasureKeys = Object.keys(lookupTableMeasureTitle || {}).sort((a, b) => {
     // Sort by the actual measure title that appears in the table
