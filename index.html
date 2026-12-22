@@ -4192,20 +4192,13 @@ function prepareMeasureText(str) {
 }
 
 
-// Detect whether the input number contains a decimal, then format accordingly
-function formatLikeInput(num) {
-    if (num === null || num === undefined || isNaN(num)) return num;
-
-    const hasDecimal = String(num).includes(".");
-
-    return hasDecimal
-        ? Number(num).toFixed(1)   // keep 1 decimal place
-        : Number(num).toFixed(0);   // keep whole number
-}
-
 // Same logic but for differences (absolute values)
 function formatDifference(num) {
     if (num === null || num === undefined || isNaN(num)) return num;
+
+    if (getMeasureDataType() === "pounds") {
+        return Number(num).toFixed(2);
+    }
 
     const hasDecimal = String(num).includes(".");
 
@@ -4257,7 +4250,7 @@ function generateSummaryText(tableData, niAverage, measureTitle, eqGrpDisplayNam
 
         categoriesWithDiff.push({
           category,
-          percentage: formatLikeInput(percentageNum),
+          percentage: percentageNum,
           difference: formatDifference(Math.abs(diff)),
           direction,
           isValid: true
@@ -4265,7 +4258,7 @@ function generateSummaryText(tableData, niAverage, measureTitle, eqGrpDisplayNam
       } else {
         categoriesWithDiff.push({
           category,
-          percentage: formatLikeInput(percentageNum),
+          percentage: percentageNum,
           difference: null,
           direction: null,
           isValid: true
@@ -4313,13 +4306,19 @@ function generateSummaryText(tableData, niAverage, measureTitle, eqGrpDisplayNam
 
       // Output every valid category in the original eqGrpCatLabels order
       validCategories.forEach(entry => {
-        const differenceUnit = getMeasureDataType() === "percentage"
+        const dataType = getMeasureDataType();
+        const differenceUnit = dataType === "percentage"
           ? (entry.difference === "1" ? "percentage point" : "percentage points")
-          : "points";
+          : dataType === "pounds"
+            ? ""
+            : "points";
         if (entry.direction === "same") {
           summaryText += `${entry.category}: ${formatMeasureValue(entry.percentage)} (the same as the NI value)<br>`;
         } else {
-          let formattedText = `${entry.category}: ${formatMeasureValue(entry.percentage)} (${entry.difference} ${differenceUnit} ${entry.direction})<br>`;
+          const formattedDifference = dataType === "pounds"
+            ? `£${entry.difference}`
+            : `${entry.difference} ${differenceUnit}`;
+          let formattedText = `${entry.category}: ${formatMeasureValue(entry.percentage)} (${formattedDifference} ${entry.direction})<br>`;
           summaryText += formattedText;
         }
       });
@@ -4399,10 +4398,16 @@ function generateSummaryText2(tableData, niAverage, measureTitle, ageGroups, how
     function diffText(n) {
             if (n === 0) return "the same as the NI value";
             const absVal = Math.abs(n);
-            const label = getMeasureDataType() === "percentage"
+            const dataType = getMeasureDataType();
+            const label = dataType === "percentage"
               ? (absVal === 1 ? "percentage point" : "percentage points")
-              : "points";
-            return n > 0 ? `${formatPercent(absVal)} ${label} above` : `${formatPercent(absVal)} ${label} below`;
+              : dataType === "pounds"
+                ? ""
+                : "points";
+            const formattedValue = dataType === "pounds"
+              ? `£${formatPercent(absVal)}`
+              : `${formatPercent(absVal)} ${label}`.trim();
+            return n > 0 ? `${formattedValue} above` : `${formattedValue} below`;
     }
 
 
@@ -4657,7 +4662,11 @@ if (niAlways100) {
   
 function describeDiff(diff) {
     if (diff === 0) return "the same as the NI value";
-    const unit = getMeasureDataType() === "percentage" ? "percentage points" : "points";
+    const dataType = getMeasureDataType();
+    if (dataType === "pounds") {
+        return `£${formatPercent(diff)} ${diff >= 0 ? "above" : "below"}`;
+    }
+    const unit = dataType === "percentage" ? "percentage points" : "points";
     return `${formatPercent(diff)} ${unit} ${diff >= 0 ? "above" : "below"}`;
 }
 
