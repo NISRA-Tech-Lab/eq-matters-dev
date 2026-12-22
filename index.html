@@ -4391,8 +4391,10 @@ function generateSummaryText2(tableData, niAverage, measureTitle, ageGroups, how
 
     console.debug("generateSummaryText2: ni flags", {isException, niAlways100, currentKey, selectedS75});
 
-    // Round to 1 decimal place (MG)
-    const round1 = x => Math.round(x * 10) / 10;  
+    // Round differences using the measure's displayed precision.
+    const round1 = x => getMeasureDataType() === "pounds"
+        ? Math.round(x * 100) / 100
+        : Math.round(x * 10) / 10;
 
     // Helper function to format difference text (MG)
     function diffText(n) {
@@ -4557,7 +4559,7 @@ if (niAlways100) {
                 lastVal < firstVal ? "decreased" :
                 "remained broadly similar";
 
-            summaryText += `${group}: This group ${movement} from ${firstVal}% in ${firstYear} to ${lastVal}% in ${lastYear}.<br>`;
+            summaryText += `${group}: This group ${movement} from ${formatMeasureValue(firstVal)} in ${firstYear} to ${formatMeasureValue(lastVal)} in ${lastYear}.<br>`;
         });
 
         return summaryText;
@@ -4568,11 +4570,11 @@ if (niAlways100) {
         const decEntry = [...withChange].sort((a, b) => a.change - b.change)[0]; // greatest decrease
 
         if (incEntry && incEntry.change > 0) {
-            summaryText += `${incEntry.group}: This group showed the highest increase from ${formatPercent(incEntry.firstVal)}% in ${incEntry.firstYear} to ${formatPercent(incEntry.lastVal)}% in ${incEntry.lastYear}.<br>`;
+            summaryText += `${incEntry.group}: This group showed the highest increase from ${formatMeasureValue(incEntry.firstVal)} in ${incEntry.firstYear} to ${formatMeasureValue(incEntry.lastVal)} in ${incEntry.lastYear}.<br>`;
         }
 
         if (decEntry && decEntry.change < 0) {
-            summaryText += `${decEntry.group}: This group showed the greatest decrease from ${formatPercent(decEntry.firstVal)}% in ${decEntry.firstYear} to $${formatPercent(decEntry.lastVal)}% in ${decEntry.lastYear}.<br>`;
+            summaryText += `${decEntry.group}: This group showed the greatest decrease from ${formatMeasureValue(decEntry.firstVal)} in ${decEntry.firstYear} to ${formatMeasureValue(decEntry.lastVal)} in ${decEntry.lastYear}.<br>`;
         }
 
         return summaryText;
